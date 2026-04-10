@@ -1,78 +1,51 @@
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <title>Lost & Found Assistance</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>मूवी अपलोडर</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #25D366, #128C7E);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-            max-width: 400px;
-            text-align: center;
-        }
-        h2 {
-            margin-top: 0;
-            color: #128C7E;
-        }
-        p {
-            font-size: 14px;
-            color: #444;
-        }
-        .btn {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            margin-top: 12px;
-            border-radius: 8px;
-            border: none;
-            font-size: 15px;
-            cursor: pointer;
-            text-decoration: none;
-        }
-        .join {
-            background: #25D366;
-            color: white;
-        }
-        .send {
-            background: #128C7E;
-            color: white;
-        }
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; background: #1e1e2f; color: white; text-align: center; }
+        input, button { padding: 12px; margin: 10px; width: 90%; font-size: 1rem; border-radius: 8px; border: none; }
+        button { background: #4CAF50; color: white; cursor: pointer; }
+        #status { margin-top: 20px; background: #2d2d44; padding: 10px; border-radius: 8px; }
     </style>
 </head>
 <body>
+    <h2>🎬 मूवी अपलोड करें</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" name="movie" id="movieFile" accept="video/*" required>
+        <button type="submit">अपलोड करें</button>
+    </form>
+    <div id="status"></div>
 
-<div class="card">
-    <h2>Lost & Found Help</h2>
-    <p>If you found something, please follow the steps below.</p>
+    <script>
+        const form = document.getElementById('uploadForm');
+        const statusDiv = document.getElementById('status');
 
-    <a class="btn join" href="https://chat.whatsapp.com/BGurFtLLUP9KsaPWscnp2E?mode=gi_t" target="_blank">
-        Step 1: Open WhatsApp Group
-    </a>
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('movieFile');
+            if (!fileInput.files.length) {
+                statusDiv.innerText = '❌ कोई फाइल चुनें';
+                return;
+            }
+            const formData = new FormData();
+            formData.append('movie', fileInput.files[0]);
 
-    <button class="btn send" onclick="sendMessage()">
-        Step 2: Send Pre-Filled Message
-    </button>
-</div>
+            statusDiv.innerText = '⏳ अपलोड हो रहा है...';
 
-<script>
-function sendMessage() {
-    var message = "Hello, Mujhe ek saman mila hai jo shayad aapka ho sakta hai. Kripya iski pehchan confirm karein (jaise rang, jagah ya koi khaas nishaan), taki main aapko safely wapas de saku. Reply ka intezar rahega.";
-    var url = "https://wa.me/?text=" + encodeURIComponent(message);
-    window.location.href = url;
-}
-</script>
-
+            try {
+                const response = await fetch('upload.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.text();
+                statusDiv.innerHTML = result;
+            } catch (err) {
+                statusDiv.innerText = '❌ अपलोड विफल: ' + err.message;
+            }
+        });
+    </script>
 </body>
 </html>
